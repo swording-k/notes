@@ -9,17 +9,15 @@
 > 当前 iCloud 目录 `AI-jod-notes/` 是 Mac、iPhone 和智能体的唯一工作位置。以后整理视频、公众号文章、备忘录或项目资料，都写进这里；旧路径 `~/Desktop/notes/notes/ai-job-notes/` 不再更新。
 
 - Mac 与 iPhone 通过 iCloud Drive（Obsidian 的“iCloud 同步”）同步。手机首次同步可能只显示部分文件，等目录完整出现后再确认。
-- 旧桌面目录属于 `notes` Git 仓库，保留的是历史副本。现在它和当前 iCloud 工作副本是两套独立目录，不能两边分别修改。
-- GitHub 的 [swording-k/notes](https://github.com/swording-k/notes) 是公开的历史仓库和按需发布出口。当前工作副本不会自动提交或推送；需要公开发布时单独处理，并先确认哪些内容适合公开。
+- 桌面目录属于 `notes` Git 仓库，作为发布工作树；日常只编辑 iCloud 工作副本。
+- GitHub 的 [swording-k/notes](https://github.com/swording-k/notes) 是公开仓库。每次完成知识沉淀后，由智能体运行同步脚本推送；iCloud 本身不会自动推送 GitHub。
 - 其他智能体（豆包工作、WorkBuddy、Codex 等）如果要读取或更新这个知识库，都应该使用当前 iCloud 路径，以 [[AGENTS.md]] 为维护规则。
 
 ### 发布到 GitHub 的流程
 
-1. 用户明确说要“同步到 GitHub / 发布到 GitHub”后，才启动发布。
-2. 以当前 iCloud 目录为内容源，核对需要发布的文件。
-3. 把这些文件复制到旧桌面 Git 仓库的 `notes/ai-job-notes/` 对应位置；不从旧目录反向覆盖 iCloud。
-4. 在 `/Users/baojian/Desktop/notes` 检查差异，排除密钥、个人证件、插件 `data.json` 和不适合公开的内容。
-5. 用户确认发布范围后，提交并推送到 `swording-k/notes` 的 `main` 分支，再核对 GitHub 上的结果。
+1. 在 iCloud 目录完成知识沉淀，执行脚本 `--dry-run` 检查变更及删除，检查 Git 暂存区和目标目录已有改动。
+2. 确认不会覆盖现有工作或夹带其他项目后，运行 `/Users/baojian/Desktop/notes/scripts/sync-ai-job-notes.sh --push`，并核对推送结果。
+3. 脚本排除实习目录、隐藏配置和测试文件，其余内容会进入公开仓库；个人资料按已授权的公开范围处理。
 
 ---
 
