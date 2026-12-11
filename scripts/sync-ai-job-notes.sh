@@ -65,7 +65,14 @@ if [[ "$MODE" == "apply" ]]; then
   exit 0
 fi
 
-# --push mode: only stage notes/ai-job-notes and scripts/sync-ai-job-notes.sh
+# --push mode: refuse if unrelated staged changes exist, then stage & commit only ai-job-notes + script
+UNRELATED_STAGED="$(git -C "$REPO_ROOT" diff --cached --name-only -- ':!notes/ai-job-notes' ':!scripts/sync-ai-job-notes.sh')"
+if [[ -n "$UNRELATED_STAGED" ]]; then
+  echo "ERROR: Unrelated files are already staged in $REPO_ROOT; refusing to mix them into sync commit:" >&2
+  echo "$UNRELATED_STAGED" >&2
+  exit 1
+fi
+
 git -C "$REPO_ROOT" add -A -- notes/ai-job-notes scripts/sync-ai-job-notes.sh
 
 if git -C "$REPO_ROOT" diff --cached --name-only | grep -qE '(^|/)(03-实习经历|05-实习经历)/'; then
@@ -73,12 +80,12 @@ if git -C "$REPO_ROOT" diff --cached --name-only | grep -qE '(^|/)(03-实习经�
   exit 1
 fi
 
-if git -C "$REPO_ROOT" diff --cached --quiet; then
+if git -C "$REPO_ROOT" diff --cached --quiet -- notes/ai-job-notes scripts/sync-ai-job-notes.sh; then
   echo "[PUSH] No changes in notes/ai-job-notes to commit."
   exit 0
 fi
 
 TS="$(date '+%Y-%m-%d %H:%M')"
-git -C "$REPO_ROOT" commit -m "sync(ai-job-notes): sync from iCloud (${TS})"
+git -C "$REPO_ROOT" commit --only -m "sync(ai-job-notes): sync from iCloud (${TS})" -- notes/ai-job-notes scripts/sync-ai-job-notes.sh
 git -C "$REPO_ROOT" push origin main
 echo "[PUSH] Committed and pushed to origin/main."
